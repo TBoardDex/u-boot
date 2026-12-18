@@ -745,7 +745,12 @@ static int dw_mipi_dsi2_connector_pre_init(struct rockchip_connector *conn,
 
 static int dw_mipi_dsi2_get_dsc_params_from_sink(struct dw_mipi_dsi2 *dsi2)
 {
-	struct udevice *dev = dsi2->device->dev;
+	struct udevice *dev;
+	/* R5A: panel may be handled outside U-Boot (e.g. raspberrypi bridge),
+	 * so no DSI child device is attached. Avoid NULL deref during logo. */
+	if (!dsi2->device || !dsi2->device->dev)
+		return -ENODEV;
+	dev = dsi2->device->dev;
 	struct rockchip_cmd_header *header;
 	struct drm_dsc_picture_parameter_set *pps = NULL;
 	const void *data;
